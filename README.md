@@ -36,40 +36,221 @@ cd ~/workspace/training_ws
 source /opt/ros/jazzy/setup.bash
 rosdep update
 rosdep install --from-paths src --ignore-src --rosdistro jazzy -y
-./demo build
-./demo check
+colcon build --symlink-install --parallel-workers 2
+source install/local_setup.bash
 ```
 
-`./demo build` 重新加载 Jazzy，并执行 `colcon build --symlink-install --parallel-workers 2`。成功应看到 6 个包完成。`check` 列出 6 个安装路径和本项目可执行程序。只修改 C++ 后也要重新构建。若用压缩包传递时丢了执行位，先运行 `chmod +x demo`。脚本可直接 [查看](demo)，不修改个人 shell 设置。
+构建成功应显示 6 个包完成。以后改动 C++ 代码时，用新终端重新构建即可，已安装的依赖无需重复安装。
 
-使用原生 ROS 命令时，在**每个新终端**执行以下两行。演示脚本只给自己的子进程加载环境。独立验收依赖 Jazzy 的 Gazebo Python 绑定 `gz_transport_vendor`、`gz_msgs_vendor` 和 PyYAML，可在加载后用 `python3 -c 'import gz.transport13, gz.msgs10.pose_v_pb2, yaml'` 确认。
+```bash
+cd ~/workspace/training_ws
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --parallel-workers 2
+source install/local_setup.bash
+```
+
+### A1 检查工作区
 
 ```bash
 cd ~/workspace/training_ws
 source install/setup.bash
+colcon list
+ros2 pkg prefix --share training_control
+ros2 pkg executables training_control
 ```
 
-## 选择一项演示
+依次核对六个源码包、`training_control` 的安装路径和 `training_control arm_control` 可执行程序。四箱验收需要 Gazebo 的 Python 绑定与 PyYAML，可在加载环境后运行 `python3 -c 'import gz.transport13, gz.msgs10.pose_v_pb2, yaml'` 检查。
 
-所有终端先进入 `training_ws`。每行代表一次独立仿真，换项目先 Ctrl+C 停掉操作端和仿真，等进程退出。启动后用 `./demo status` 核实控制器已激活。需要无窗口复测时，仿真命令加 `gui:=false`，导航另加 `rviz:=false`。
+## 分终端演示
 
-| 项目 | 先执行 | 再在另一终端执行 | 证据 |
-|---|---|---|---|
-| A2 底盘 | `./demo base` | `./demo keys`，第三终端 `./demo watch` | 键盘前后左右、主动停车与断指令停车，轮速和里程计 |
-| A3 轨迹 | `./demo station` | `./demo arm` | 四关节状态、SUCCEEDED、error_code 为 0 |
-| A4 吸取 | 重新 `./demo station` | `./demo grip` | 密封为真、箱子随末端离地 |
-| B2.1 到点 | `./demo nav gui:=true` | 等导航激活后 `./demo goal` | RViz 路径、过杆、到点结果 |
-| 单箱练习 | 重新 `./demo nav gui:=true` | 等导航激活后 `./demo pickup` | 到观察点、对位、吸取抬升 |
-| B2.2 四箱 | **先** `./demo verify` | **再** `./demo delivery` | 释放计时、底盘过杆 7 次、箱子过杆 4 次、落稳 4/4 |
+每个终端单独复制对应的命令块。`cd` 进入项目目录，`source install/setup.bash` 加载构建时记录的 ROS 2 环境和本工作区。若工程放在其他目录，请相应修改 `cd` 那一行。
 
-### 验收依据
+**一次只开一套仿真。** 换项目时，先在键盘和观察终端按 Ctrl+C，再回到启动仿真的终端按 Ctrl+C，等 Gazebo 退出后再开始下一项。
 
-- **A2** 等三个控制器均 active 后，在官方键盘终端用 i 前进、逗号后退、j 和 l 转向、k 停车。单独轻按一次 l 后松手，不按 k，观察最后一条指令的年龄超过 0.5 仿真秒后速度逐渐归零。用 `ros2 topic echo /joint_states --once` 核对四轮反馈，`./demo watch` 同步显示前轮、限速输出和里程计。
-- **A3 和 A4** 分别使用两个全新的固定工位。A3 观察第 3、5、6、8 秒的轨迹与结果，对照[模型限位](src/training_description/urdf/platform.xacro)和[目标角度](src/training_control/config/arm_demo.goal.yaml)。A4 观察 /suction/sealed 变为真、抬升成功和箱底离地。
-- **B2.1** 等 `ros2 lifecycle get /bt_navigator` 返回 active，再启动目标。目标位于 map 的 (4.85, 1.35)，在 RViz 观察绕障、过杆和到点，等待最终 SUCCEEDED。
-- **B2.2** 默认入口、前排四箱，按食品、药品、工具、仪器顺序搬运。任务计时取首次执行行为树到第四次吸盘确认释放的仿真时间。保持场地运行到独立验收完成。只读脚本从 Gazebo 世界位姿检查过杆和底面四角，控制程序只使用传感器与反馈。四个箱子都要落稳且整个底面在本类区域内。
+### A2 键盘控制底盘
 
-四箱启动后会自动驾驶，保持单一速度来源。结束后保留场地可运行 `./demo zones`，仅补查落点。历史三轮固定参数复测为 80.102、80.084、80.082 仿真秒，实际成绩取当场打印结果。另一次复测曾触发保护停车，随后将超时和两类反馈过期分别记录，后两轮成功。失败与成功均见实测数据。[轨迹回放](src/training_mission/delivery.gif) 由仿真数据绘制。
+**终端一 · 启动 Gazebo 和控制器**，等机器人出现，保持这个终端运行。
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 launch training_control control.launch.py
+```
+
+**终端二 · 先检查控制器和接口**
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 control list_controllers
+ros2 control list_hardware_interfaces
+```
+
+- `joint_state_broadcaster`、`diff_drive_controller`、`arm_controller` 都应显示 `active`。
+- 在 `command interfaces` 下找四个车轮的 `velocity` 和四个机械臂关节的 `position`，这八项应显示 `claimed`。另外两行 `diff_drive_controller/linear/velocity` 和 `diff_drive_controller/angular/velocity` 显示 `unclaimed` 属于正常情况。
+
+如果还在加载，稍等后重新执行上面两条 `ros2 control` 命令。确认状态正常后，在**终端二**继续运行下面这条命令，看里程计反馈。`linear.x` 表示前后速度，`angular.z` 表示转向角速度。
+
+```bash
+ros2 topic echo /diff_drive_controller/odom --field twist.twist --flow-style
+```
+
+**终端三 · 运行官方键盘节点**，等按键说明出现，再在这个终端按键。
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true -p use_sim_time:=true -r cmd_vel:=/diff_drive_controller/cmd_vel
+```
+
+1. 依次短按 `i` 前进、`k` 停车、`,` 后退、`k` 停车，再用 `j` 左转、`l` 右转。观察终端二中相应速度的正负变化。
+2. 按 `k` 等车停稳，再轻按一次 `l` 就松手。保持键盘程序运行，不再按键。超过 0.5 个仿真秒没有新指令，控制器开始制动，角速度逐渐回到零附近。
+3. 核对四轮反馈时，在终端二按 Ctrl+C，再执行下面这条命令。切回终端三短按 `i`，在终端二按相同下标对照 `name` 和 `velocity`，找到四个带 `wheel_joint` 的关节。
+
+```bash
+ros2 topic echo /joint_states
+```
+
+要单看限速后的指令，先在终端二按 Ctrl+C，再运行下面这条命令，重复一次松手实验。`cmd_vel_out` 是控制器输出，`odom` 是根据轮子位置反馈估计的车速。
+
+```bash
+ros2 topic echo /diff_drive_controller/cmd_vel_out --field twist --flow-style
+```
+
+### A3 机械臂轨迹
+
+**终端一 · 启动固定取货工位**
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 launch training_control control.launch.py spawn:=pickup
+```
+
+**终端二 · 确认三个控制器都处于 `active`，观察四个关节的实际角度**
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 control list_controllers
+```
+
+看到三个 `active` 后，在同一终端执行下面的命令。
+
+```bash
+ros2 topic echo /arm_controller/controller_state --field feedback.positions
+```
+
+**终端三 · 从 YAML 读取目标并发送轨迹**
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 action send_goal /arm_controller/follow_joint_trajectory control_msgs/action/FollowJointTrajectory --stdin < src/training_control/config/arm_demo.goal.yaml
+```
+
+第 3 秒到箱子上方，第 5 秒接近顶面，第 6 秒结束保持，第 8 秒空载抬回。检查终端三最后是否同时出现 `SUCCEEDED` 和 `error_code: 0`。要对比目标、反馈和误差，可在终端二停止连续输出，再在运动中执行 `ros2 topic echo /arm_controller/controller_state --once`，看 `reference`、`feedback` 和 `error`。
+
+对照[模型限位](src/training_description/urdf/platform.xacro)和[轨迹目标](src/training_control/config/arm_demo.goal.yaml)核对四个关节的角度。
+
+### A4 吸盘取货
+
+**终端一 · 关闭上一轮仿真后重新启动固定工位**
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 launch training_control control.launch.py spawn:=pickup
+```
+
+**终端二 · 检查控制器并订阅密封状态**
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 control list_controllers
+ros2 topic echo /suction/sealed std_msgs/msg/Bool --qos-durability transient_local --qos-reliability reliable
+```
+
+等三个控制器均为 `active`，新工位应先显示 `data: false`。密封状态只在初始化和变化时发布，等待期间没有连续输出是正常的。
+
+**终端三 · 运行吸取程序**
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 run training_control arm_control
+```
+
+观察终端二是否变为 `data: true`，终端三是否报告抬升成功，再从 Gazebo 侧面确认箱底离地。程序会保持吸附，退出客户端不会自动关闭吸盘。演示结束后关闭本轮仿真。
+
+### B2.1 场地导航
+
+**终端一 · 启动导航、Gazebo 和 RViz**
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 launch training_navigation navigation.launch.py gui:=true
+```
+
+去掉 `gui:=true` 可只显示 RViz。无窗口运行时再加 `rviz:=false`。
+
+**终端二 · 检查导航是否就绪**
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 lifecycle get /bt_navigator
+```
+
+如果还没激活，稍等后重试最后一行。看到 `active [3]` 后，在同一终端发送目标。
+
+```bash
+ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose '{pose: {header: {frame_id: map}, pose: {position: {x: 4.85, y: 1.35}, orientation: {w: 1.0}}}}'
+```
+
+目标位于 map 坐标系的 (4.85, 1.35)，朝向 +X。在 RViz 观察规划路径、避障和穿过两杆的过程，在终端二核对 `SUCCEEDED`。也可在已加载工作区的第三个终端运行 `ros2 run tf2_ros tf2_echo map base_footprint` 查看估计位姿。
+
+**可选单箱练习**　重新启动一轮导航，等导航激活后，在终端二只执行下面的取货程序。它会导航到观察点、深度对位并抬升，不含送货环节。
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 run training_mission pickup
+```
+
+### B2.2 四箱搬运
+
+先关闭其他仿真。四箱任务会自动驾驶，运行期间不要再发键盘、轨迹或吸盘指令。
+
+**终端一 · 先启动独立验收**，等待数据时可能没有输出，保持运行并立即准备终端二。
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+python3 src/training_mission/test/check_zones.py --watch
+```
+
+**终端二 · 从默认入口启动四箱任务**
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+ros2 launch training_mission delivery.launch.py
+```
+
+1. 依次搬运食品、药品、工具、仪器。终端二打印四次释放的累计用时，最后一条就是从首次执行行为树到第四次确认释放的仿真时长。
+2. 保留仿真，等终端一给出归位 4/4、底盘过杆 7 次、物资过杆 4 次和通道检查通过。验收最长等待 300 秒。项目的 `check_zones.py` 独立读取 Gazebo 位姿，核对过杆、落稳和底面四角，不参与驾驶。
+3. 如果忘了提前启动验收，可在仿真仍运行时另开终端执行下面的命令，只复查最终落点。要核实全程过杆，需要从头再跑一次。
+
+```bash
+cd ~/workspace/training_ws
+source install/setup.bash
+python3 src/training_mission/test/check_zones.py
+```
+
+历史三轮固定参数复测为 80.102、80.084、80.082 仿真秒，实际成绩取当场打印结果。另一次复测曾触发保护停车，随后将超时和两类反馈过期分别记录，后两轮成功。失败与成功均见实测数据。[轨迹回放](src/training_mission/delivery.gif) 由仿真数据绘制。
 
 ## 六包与运行架构
 

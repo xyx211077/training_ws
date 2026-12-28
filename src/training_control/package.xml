@@ -29,7 +29,7 @@
   <exec_depend>joint_trajectory_controller</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
-  <!-- 答辩脚本 demo status 与 demo watch 使用的命令和消息。 -->
+  <!-- ros2 control 命令和录屏观察器所需的运行时依赖。 -->
   <exec_depend>ros2controlcli</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>

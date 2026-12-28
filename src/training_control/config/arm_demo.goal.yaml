@@ -1,0 +1,24 @@
+# A3 练习用的 FollowJointTrajectory 目标。请在 spawn:=pickup 初始工位、底盘静止时发送。
+# positions 中第 i 个角度对应 joint_names 中第 i 个关节。角度用弧度，时间从整条轨迹开始算。
+trajectory:
+  joint_names: [arm_1_joint, arm_2_joint, arm_3_joint, arm_4_joint]
+  points:
+    # 第 3 秒到达物资块上方。每个点指定零速度，让关节平稳停下。
+    - positions: [0.0, 0.625, -0.550, 1.496]
+      velocities: [0.0, 0.0, 0.0, 0.0]
+      time_from_start: {sec: 3}
+    # 第 5 秒接近顶面。后三个角度之和约为 π/2，吸盘口朝下。
+    - positions: [0.0, 0.826, -0.306, 1.051]
+      velocities: [0.0, 0.0, 0.0, 0.0]
+      time_from_start: {sec: 5}
+    # 同一姿态保持 1 秒，方便观察。这里没有打开吸盘。
+    - positions: [0.0, 0.826, -0.306, 1.051]
+      velocities: [0.0, 0.0, 0.0, 0.0]
+      time_from_start: {sec: 6}
+    # 第 8 秒回到上方，完成空载抬升。
+    - positions: [0.0, 0.625, -0.550, 1.496]
+      velocities: [0.0, 0.0, 0.0, 0.0]
+      time_from_start: {sec: 8}
+
+# 模块作用总结
+# 这份 YAML 描述一次动作。它由 ros2 action send_goal 发送，不会在启动仿真时自动执行。

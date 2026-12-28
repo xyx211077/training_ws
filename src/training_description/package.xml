@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>training_description</name>
+  <version>0.1.0</version>
+  <description>练习机器人的模型和传感器描述</description>
+  <maintainer email="training@example.org">Training maintainers</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>training_sim</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
+
+<!-- 模块作用总结
+       声明本包使用 xacro，并依赖 training_sim 中的吸盘仿真资源。 -->

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<robot name="training_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="sensors" default="false"/>
+  <xacro:include filename="platform.xacro"/>
+  <xacro:training_platform with_sensors="$(arg sensors)"/>
+</robot>
+
+<!-- 模块作用总结
+  这是不带 ros2_control 接口的基础机器人模型入口。
+  它引入 platform.xacro，并把 sensors 参数传给 training_platform 宏。
+  直接启动 training_bringup 时默认使用它，A2 的 training_control 模型会在此基础上增加控制接口。
+-->

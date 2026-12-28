@@ -1,0 +1,30 @@
+bt_navigator:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: map
+    robot_base_frame: base_footprint
+    odom_topic: /diff_drive_controller/odom
+    # 单位毫秒。控制周期约 50 ms，给取消跟踪后的结果回传留出时间。
+    default_cancel_timeout: 250
+    # 地图重置服务也需要等待回执。
+    default_server_timeout: 250
+    navigators: ["navigate_to_pose"]
+    navigate_to_pose:
+      plugin: "nav2_bt_navigator::NavigateToPoseNavigator"
+    # 下列名字与 navigate.xml 写入黑板的两个错误码对应。
+    error_code_names: ["compute_path_error_code", "follow_path_error_code"]
+
+behavior_server:
+  ros__parameters:
+    use_sim_time: true
+    local_frame: odom
+    global_frame: map
+    robot_base_frame: base_footprint
+    # 只加载树中用到的等待动作，运动仍由 controller_server 负责。
+    behavior_plugins: ["wait"]
+    wait:
+      plugin: "nav2_behaviors::Wait"
+
+# 模块作用总结
+# bt_navigator 接收 /goal_pose 或 /navigate_to_pose 目标，按 XML 执行导航。
+# behavior_server 提供 /wait，供恢复分支调用。

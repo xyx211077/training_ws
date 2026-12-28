@@ -1,0 +1,87 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+      Splitter Ratio: 0.55
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: map
+    Background Color: 27; 39; 55
+    Frame Rate: 25
+  Displays:
+    # 显示底图、全局代价和最新一次成功规划的路径。
+    - Class: rviz_default_plugins/Map
+      Name: Planning Map
+      Enabled: true
+      Topic:
+        Value: /planning_map
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Draw Behind: true
+      Alpha: 0.85
+    - Class: rviz_default_plugins/Map
+      Name: Global Costmap
+      Enabled: true
+      Color Scheme: costmap
+      Topic:
+        Value: /global_costmap/costmap
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Alpha: 0.80
+    - Class: rviz_default_plugins/Path
+      Name: Global Path
+      Enabled: true
+      Topic:
+        Value: /plan
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        Depth: 1
+      Line Style: Billboards
+      Line Width: 0.04
+      Color: 0; 140; 75
+      Buffer Length: 1
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0.04
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Polygon
+      Name: Footprint
+      Enabled: true
+      Color: 0; 235; 132
+      Topic:
+        Value: /global_costmap/published_footprint
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+  Enabled: true
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Measure
+    - Class: rviz_default_plugins/SetGoal
+      Topic: /goal_pose
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Target Frame: <Fixed Frame>
+      Scale: 110
+      X: 2.6
+      Y: 0
+Window Geometry:
+  Width: 1280
+  Height: 750
+
+# 模块作用总结
+# 用 2D Goal Pose 按下并拖动，发布 /goal_pose。深绿色线来自 /plan。
+# 规划失败时可能保留上次成功的线，以终端中的本次结果为准。

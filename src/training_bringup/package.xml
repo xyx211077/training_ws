@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>training_bringup</name>
+  <version>0.1.0</version>
+  <description>练习场地与机器人的 Gazebo 启动入口</description>
+  <maintainer email="training@example.org">Training maintainers</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>gz_sim_vendor</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>training_description</exec_depend>
+  <exec_depend>training_sim</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
+
+<!-- 模块作用总结
+       声明基础仿真启动所需的 launch、Gazebo、桥接、机器人描述和场地依赖。 -->

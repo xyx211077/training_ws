@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>training_mission</name>
+  <version>0.1.0</version>
+  <description>Task-level behavior tree for the training robot.</description>
+  <maintainer email="training@example.org">Training maintainers</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <depend>behaviortree_cpp</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>nav2_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>control_msgs</depend>
+  <depend>trajectory_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>std_msgs</depend>
+  <!-- 独立验收脚本读取场地配置与 Gazebo 世界位姿。 -->
+  <exec_depend>gz_transport_vendor</exec_depend>
+  <exec_depend>gz_msgs_vendor</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>training_control</exec_depend>
+  <exec_depend>training_navigation</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
+
+<!-- 模块作用总结
+  声明行为树、ROS 2 客户端和消息依赖。单箱练习使用导航入口，四箱搬运使用带传感器的控制入口。
+-->

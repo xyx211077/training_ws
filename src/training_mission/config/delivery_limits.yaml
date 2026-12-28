@@ -1,0 +1,16 @@
+# 只在 delivery.launch.py 中追加，保留键盘遥控和单箱任务的默认限速。
+/**/diff_drive_controller:
+  ros__parameters:
+    linear.x.max_velocity: 0.95
+    linear.x.min_velocity: -0.95
+    linear.x.max_acceleration: 2.0
+    linear.x.max_acceleration_reverse: -2.0
+    linear.x.max_deceleration: -2.0
+    linear.x.max_deceleration_reverse: 2.0
+    angular.z.max_velocity: 2.20
+    angular.z.min_velocity: -2.20
+    angular.z.max_acceleration: 5.5
+    angular.z.min_acceleration: -5.5
+    angular.z.max_acceleration_reverse: -5.5
+    angular.z.max_deceleration: -5.5
+    angular.z.max_deceleration_reverse: 5.5

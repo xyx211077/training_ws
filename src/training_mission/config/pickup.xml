@@ -1,0 +1,21 @@
+<root BTCPP_format="4" main_tree_to_execute="PickTool">
+  <BehaviorTree ID="PickTool">
+    <Sequence>
+      <!-- 先让 Nav2 开到观察点。这里写底盘的地图坐标，单位是米。 -->
+      <DriveTo x="0.48" y="0.46"/>
+      <WaitStopped/>
+      <!-- 从这里开始看车前的箱子，吸盘下降时在车身原点前方约 0.445 m。 -->
+      <AlignBox reach="0.445"/>
+      <WaitStopped/>
+      <!-- 把 A4 拆成三步。没有确认吸住就不会执行 lift。 -->
+      <MoveArm phase="approach"/>
+      <Grip/>
+      <MoveArm phase="lift"/>
+    </Sequence>
+  </BehaviorTree>
+</root>
+
+<!-- 模块作用总结
+  从默认入口接近前排工具箱，停车、对位、再次停车、下降、吸取和抬升。
+  本节停在保持吸附的状态，方便检查箱子是否离地。
+-->

@@ -1,0 +1,39 @@
+<root BTCPP_format="4" main_tree_to_execute="Navigate">
+  <BehaviorTree ID="Navigate">
+    <!-- 第一个子节点负责导航。失败后执行第二个子节点，最多再试 3 次。 -->
+    <RecoveryNode number_of_retries="3">
+      <PipelineSequence>
+        <!-- 首次先求出一条路径。行驶中约每秒重新规划一次。 -->
+        <RateController hz="1.0">
+          <Fallback>
+            <!-- 接近终点且原路仍然有效时，保留最后一段，让控制器完成朝向调整。 -->
+            <Sequence>
+              <Inverter>
+                <GlobalUpdatedGoal/>
+              </Inverter>
+              <GoalReached goal="{goal}" global_frame="map" robot_base_frame="base_footprint"/>
+              <IsPathValid path="{path}"/>
+            </Sequence>
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"
+                               error_code_id="{compute_path_error_code}"/>
+          </Fallback>
+        </RateController>
+        <!-- 读同一个 {path}，路径变化时把新路线交给正在运行的控制器。 -->
+        <FollowPath path="{path}" controller_id="FollowPath"
+                    goal_checker_id="goal_checker" progress_checker_id="progress_checker"
+                    error_code_id="{follow_path_error_code}"/>
+      </PipelineSequence>
+      <!-- 停车后重置代价地图，让雷达重新观测。等待期间不主动倒车或旋转。 -->
+      <Sequence>
+        <ClearEntireCostmap service_name="global_costmap/clear_entirely_global_costmap"/>
+        <ClearEntireCostmap service_name="local_costmap/clear_entirely_local_costmap"/>
+        <Wait wait_duration="2.0"/>
+      </Sequence>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>
+
+<!-- 模块作用总结
+  从黑板读取目标，反复规划和跟踪。导航失败时重建地图，等待后再重试，次数耗尽则报告失败。
+  本树只处理一次到点导航。搬运顺序和机械臂动作由后续任务树管理。
+-->

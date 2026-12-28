@@ -1,0 +1,59 @@
+<root BTCPP_format="4" main_tree_to_execute="Delivery">
+  <BehaviorTree ID="Delivery">
+    <Sequence>
+      <!-- 前轴先出入口，再沿前排箱子左侧的空地转向。先放外侧两块，保留中间通道。 -->
+      <Parallel success_count="2" failure_count="1">
+        <MoveArm phase="prepare" fast="true"/>
+        <Route x="0.96" y="0" heading="0" speed="0.85" corner_speed="0.40" exit_heading="90"/>
+      </Parallel>
+      <!-- lane 是从中线到取货前的横向路点，box 才是箱心。out 为进放置区的车头方向。 -->
+      <SubTree ID="Carry" turn_x="4.85" name="食品" row_heading="90" lane="1.53"
+               turn_speed="0.46" box="1.5" zone="1.35" out="90" back="-90" via="0.96" inner="false"/>
+      <SubTree ID="Return" turn_speed="0.46" heading="90"/>
+      <SubTree ID="Carry" turn_x="4.85" name="药品" row_heading="-90" lane="-1.53"
+               turn_speed="0.46" box="-1.5" zone="-1.35" out="-90" back="90" via="0.96" inner="false"/>
+      <SubTree ID="Return" turn_speed="0.46" heading="-90"/>
+      <SubTree ID="Carry" turn_x="4.85" name="工具" row_heading="90" lane="0.53"
+               turn_speed="0.19" box="0.50" zone="0.45" out="90" back="-31.4" via="1.86" inner="true"/>
+      <SubTree ID="Return" turn_speed="0" heading="90"/>
+      <!-- 从 y=-0.38 斜向取仪器，抵消斜放时的箱体旋转。在 x=4.12 前入弯，避免扫到工具。 -->
+      <SubTree ID="Carry" name="仪器" row_heading="-90" turn_x="4.12" lane="-0.38"
+               turn_speed="0.34" box="-0.50" zone="-0.45" out="-30" back="31.4" via="1.86" inner="true"/>
+    </Sequence>
+  </BehaviorTree>
+  <BehaviorTree ID="Carry">
+    <Sequence>
+      <Route x="0.96" y="{lane}" heading="{row_heading}" speed="0.82"/>
+      <Route x="1.30" y="{box}" heading="0" dock="true"/>
+      <WaitStopped/>
+      <MoveArm phase="approach" fast="true"/>
+      <Grip/>
+      <MoveArm phase="lift" fast="true"/>
+      <!-- 外侧箱先后退留出侧向间隙。内侧箱可斜行回中线，在第二排之前转正。 -->
+      <Route x="0.96" y="{box}" heading="0" reverse="true" loaded="true" _skipIf="inner == 'true'"/>
+      <Route x="{via}" y="0" heading="{back}" speed="0.78" corner_speed="0.34" loaded="true"/>
+      <!-- 从 y=0 穿过第二排中间的空隙和两根挡杆之间的通道。 -->
+      <Route x="{turn_x}" speed="0.93" corner_speed="{turn_speed}" exit_heading="{out}" y="0" heading="0" loaded="true"/>
+      <Route x="4.85" y="{zone}" heading="{out}" speed="0.65" dock="true" loaded="true"/>
+      <WaitStopped/>
+      <MoveArm phase="lower" fast="true"/>
+      <Grip enable="false"/>
+    </Sequence>
+  </BehaviorTree>
+  <BehaviorTree ID="Return">
+    <Sequence>
+      <!-- 释放已确认。收臂和倒车都成功才进入长直道，任一失败立即取消另一支。 -->
+      <Parallel success_count="2" failure_count="1">
+        <MoveArm phase="clear" fast="true"/>
+        <Route x="4.85" y="0" heading="{heading}" reverse="true" speed="0.82" corner_speed="{turn_speed}"/>
+      </Parallel>
+      <Route x="0.96" y="0" heading="0" reverse="true" speed="0.95"/>
+    </Sequence>
+  </BehaviorTree>
+</root>
+
+<!-- 模块作用总结
+  行驶坐标指前轴中点，dock 模式指箱心。corner_speed 大于零表示连续过弯。
+  前三次释放后空载倒车回到前排，
+  最后一块收到释放反馈后直接结束计时。坐标取自默认场地 field.yaml。
+-->

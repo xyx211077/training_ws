@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960"><title>搬运机器人系统架构</title>
+<rect x="0" y="0" width="1600" height="960" rx="0" fill="#f1f5f9"/>
+<text x="54" y="68" font-family="Noto Sans CJK SC, sans-serif" font-size="43" font-weight="700" text-anchor="start" fill="#152e46">搬运机器人  /  系统架构</text>
+<text x="1544" y="65" font-family="Noto Sans CJK SC, sans-serif" font-size="24" font-weight="700" text-anchor="end" fill="#455f74">ROS 2 Jazzy    ×    Gazebo Harmonic</text>
+<text x="55" y="112" font-family="Noto Sans CJK SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" fill="#455f74">每次选择一个入口。蓝线传递指令，绿线表示反馈，橙色虚线只用于独立验收。</text>
+<rect x="55" y="147" width="458" height="189" rx="18" fill="#fff"/>
+<text x="77" y="188" font-family="Noto Sans CJK SC, sans-serif" font-size="29" font-weight="700" text-anchor="start" fill="#2059ae">A   公共控制</text>
+<text x="77" y="224" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#152e46">control.launch.py</text>
+<text x="77" y="268" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" text-anchor="start" fill="#455f74">官方键盘  /  轨迹目标  /  arm_control</text>
+<text x="77" y="305" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" text-anchor="start" fill="#455f74">分别演示底盘、轨迹、定点吸取</text>
+<polyline points="284,336 284,378" fill="none" stroke="#2059ae" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#2059ae" d="M284,378 l-9.0,-14.0 l18.0,-0.0 z"/>
+<rect x="545" y="147" width="458" height="189" rx="18" fill="#fff"/>
+<text x="567" y="188" font-family="Noto Sans CJK SC, sans-serif" font-size="29" font-weight="700" text-anchor="start" fill="#2059ae">B2.1   场地导航</text>
+<text x="567" y="224" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#152e46">navigation.launch.py</text>
+<text x="567" y="268" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" text-anchor="start" fill="#455f74">点云转扫描 → AMCL → Nav2</text>
+<text x="567" y="305" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" text-anchor="start" fill="#455f74">A* 全局规划 + RPP 跟踪 → 速度</text>
+<polyline points="774,336 774,378" fill="none" stroke="#2059ae" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#2059ae" d="M774,378 l-9.0,-14.0 l18.0,-0.0 z"/>
+<rect x="1035" y="147" width="458" height="189" rx="18" fill="#fff"/>
+<text x="1057" y="188" font-family="Noto Sans CJK SC, sans-serif" font-size="29" font-weight="700" text-anchor="start" fill="#2059ae">B2.2   四箱搬运</text>
+<text x="1057" y="224" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#152e46">delivery.launch.py</text>
+<text x="1057" y="268" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" text-anchor="start" fill="#455f74">点云匹配围墙 + 轮式里程计</text>
+<text x="1057" y="305" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" text-anchor="start" fill="#455f74">任务树 → 路线、机械臂、吸盘</text>
+<polyline points="1264,336 1264,378" fill="none" stroke="#2059ae" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#2059ae" d="M1264,378 l-9.0,-14.0 l18.0,-0.0 z"/>
+<rect x="55" y="378" width="1438" height="64" rx="18" fill="#152e46"/>
+<text x="774" y="420" font-family="Noto Sans CJK SC, sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#fff">ROS 2 接口    /    各入口按需使用下列通道，任务程序与键盘不能同时发车速</text>
+<polyline points="284,442 284,477" fill="none" stroke="#2059ae" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#2059ae" d="M284,477 l-9.0,-14.0 l18.0,-0.0 z"/>
+<rect x="55" y="477" width="458" height="156" rx="18" fill="#dfebff"/>
+<text x="284" y="512" font-family="Noto Sans CJK SC, sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#2059ae">底盘   ·   Topic</text>
+<text x="284" y="545" font-family="Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#152e46">/diff_drive_controller/cmd_vel</text>
+<text x="284" y="582" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#152e46">diff_drive_controller</text>
+<text x="284" y="613" font-family="Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#455f74">四个轮关节写入速度</text>
+<polyline points="774,442 774,477" fill="none" stroke="#2059ae" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#2059ae" d="M774,477 l-9.0,-14.0 l18.0,-0.0 z"/>
+<rect x="545" y="477" width="458" height="156" rx="18" fill="#dfebff"/>
+<text x="774" y="512" font-family="Noto Sans CJK SC, sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#2059ae">机械臂   ·   Action</text>
+<text x="774" y="545" font-family="Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#152e46">/arm_controller/follow_joint_trajectory</text>
+<text x="774" y="582" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#152e46">arm_controller</text>
+<text x="774" y="613" font-family="Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#455f74">四个臂关节写入位置</text>
+<polyline points="1264,442 1264,477" fill="none" stroke="#2059ae" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#2059ae" d="M1264,477 l-9.0,-14.0 l18.0,-0.0 z"/>
+<rect x="1035" y="477" width="458" height="156" rx="18" fill="#e2e9ef"/>
+<text x="1264" y="512" font-family="Noto Sans CJK SC, sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#2059ae">吸盘   ·   Service</text>
+<text x="1264" y="545" font-family="Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#152e46">/suction/set</text>
+<text x="1264" y="582" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#152e46">吸盘仿真插件</text>
+<text x="1264" y="613" font-family="Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#455f74">满足几何条件后建立可拆关节</text>
+<polyline points="284,633 284,659" fill="none" stroke="#2059ae" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#2059ae" d="M284,659 l-9.0,-14.0 l18.0,-0.0 z"/>
+<polyline points="774,633 774,659" fill="none" stroke="#2059ae" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#2059ae" d="M774,659 l-9.0,-14.0 l18.0,-0.0 z"/>
+<rect x="55" y="659" width="948" height="58" rx="18" fill="#fff"/>
+<text x="529" y="696" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#152e46">controller_manager  +  gz_ros2_control   ·   读状态 / 更新控制 / 写指令</text>
+<polyline points="529,717 529,741" fill="none" stroke="#2059ae" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#2059ae" d="M529,741 l-9.0,-14.0 l18.0,-0.0 z"/>
+<polyline points="1264,633 1264,741" fill="none" stroke="#2059ae" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#2059ae" d="M1264,741 l-9.0,-14.0 l18.0,-0.0 z"/>
+<rect x="55" y="741" width="1438" height="62" rx="18" fill="#152e46"/>
+<text x="774" y="781" font-family="Noto Sans CJK SC, sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#fff">Gazebo   ·   物理仿真、关节、吸盘、雷达和相机      /      sim.launch.py 生成场地与机器人</text>
+<polyline points="529,803 529,833" fill="none" stroke="#00766a" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#00766a" d="M529,833 l-9.0,-14.0 l18.0,-0.0 z"/>
+<polyline points="1264,803 1264,833" fill="none" stroke="#a55313" stroke-width="4" stroke-linejoin="round" stroke-dasharray="9 6"/><path fill="#a55313" d="M1264,833 l-9.0,-14.0 l18.0,-0.0 z"/>
+<rect x="55" y="833" width="948" height="100" rx="18" fill="#daf2e9"/>
+<text x="79" y="872" font-family="Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#00766a">反馈    轮组反馈生成 odom，广播器发布 /joint_states，吸盘发布 /suction/sealed</text>
+<text x="79" y="910" font-family="Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#00766a">桥接 /clock、雷达点云与相机数据    ·    Action 返回执行结果</text>
+<rect x="1035" y="833" width="458" height="100" rx="18" fill="#ffeccc"/>
+<text x="1264" y="872" font-family="Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#a55313">Gazebo 真值 → check_zones.py</text>
+<text x="1264" y="910" font-family="Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#a55313">过杆、落稳、底面边距    ·    只读</text>
+<polyline points="940,933 940,945 1533,945 1533,248 1493,248" fill="none" stroke="#00766a" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/><path fill="#00766a" d="M1493,248 l14.0,-9.0 l0.0,18.0 z"/>
+</svg>

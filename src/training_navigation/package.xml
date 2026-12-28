@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>training_navigation</name>
+  <version>0.1.0</version>
+  <description>LiDAR scans, AMCL localization, costmaps and global planning and path tracking for B2 navigation.</description>
+  <maintainer email="training@example.org">Training maintainers</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>training_control</exec_depend>
+  <exec_depend>pointcloud_to_laserscan</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>nav2_map_server</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>nav2_amcl</exec_depend>
+  <exec_depend>nav2_planner</exec_depend>
+  <exec_depend>nav2_navfn_planner</exec_depend>
+  <exec_depend>nav2_controller</exec_depend>
+  <exec_depend>nav2_regulated_pure_pursuit_controller</exec_depend>
+  <exec_depend>nav2_bt_navigator</exec_depend>
+  <exec_depend>nav2_behavior_tree</exec_depend>
+  <exec_depend>nav2_behaviors</exec_depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav2_msgs</depend>
+  <depend>rclcpp_action</depend>
+  <depend>nav2_costmap_2d</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
+
+<!-- 模块作用总结
+  复用 training_control 启动仿真和控制器，运行点云转换节点生成二维扫描。
+  rviz2 提供可视化窗口，tf2_ros 提供检查坐标变换的 tf2_echo 命令。
+  nav2_map_server 发布地图，nav2_amcl 估计位姿，nav2_lifecycle_manager 激活节点。
+  nav2_costmap_2d 提供代价地图程序以及静态层、障碍层和膨胀层。
+  nav2_planner 加载 nav2_navfn_planner。C++ 客户端使用 geometry_msgs 接收目标，
+  通过 rclcpp_action 发送 nav2_msgs 定义的规划请求。
+  nav_msgs 提供 Path，nav2_controller 加载纯追踪插件并向底盘发速度。
+  nav2_bt_navigator 使用 nav2_behavior_tree 的节点执行导航，nav2_behaviors 提供等待动作。
+-->

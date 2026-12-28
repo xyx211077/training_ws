@@ -1,0 +1,22 @@
+lidar_to_scan:
+  ros__parameters:
+    use_sim_time: true
+    # 雷达位于底盘地面坐标系上方 0.40 m，以下高度相对雷达原点。
+    target_frame: lidar_link
+    min_height: -0.16
+    max_height: 0.19
+    # 水平一周，约每 1 度一个方向，角度单位为弧度。
+    angle_min: -3.141592653589793
+    angle_max: 3.141592653589793
+    angle_increment: 0.017453292519943295
+    # 10 Hz 对应每帧 0.1 秒。发布频率来自传感器，scan_time 只填写消息字段。
+    scan_time: 0.1
+    # 默认姿态下，前方约 0.27～0.30 m 处有机器人自身回波。
+    # 这里同时会舍弃周围 0.34 m 内的真实障碍，避障另用原始点云。
+    range_min: 0.34
+    range_max: 9.0
+    use_inf: true
+
+# 模块作用总结
+# 将指定高度内的点按方向分组，每个方向保留最近的水平距离，无有效点时为 inf。
+# 这层扫描用于匹配围墙。低挡杆和物资块需要另行处理，不能只靠这一层避障。

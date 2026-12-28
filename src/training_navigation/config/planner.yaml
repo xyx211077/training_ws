@@ -1,0 +1,15 @@
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    # GridBased 是给插件起的名字，C++ 请求中的 planner_id 要和它一致。
+    planner_plugins: ["GridBased"]
+    GridBased:
+      plugin: "nav2_navfn_planner::NavfnPlanner"
+      use_astar: true
+      allow_unknown: false
+      # 目标点不可达时，尝试在附近 5 cm 内找终点。这是演示用初值。
+      tolerance: 0.05
+
+# 模块作用总结
+# 让 Nav2 使用 NavFn 的 A* 搜索路径，避开标为未知的格子。
+# tolerance 影响路径的终点选择，停车精度由后面的跟踪控制决定。

@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+<robot name="training_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- sim.launch.py 传入 sensors。先引入宏定义，再调用宏生成整台机器人。 -->
+  <xacro:arg name="sensors" default="false"/>
+  <xacro:include filename="$(find training_description)/urdf/platform.xacro"/>
+  <xacro:training_platform with_sensors="$(arg sensors)"/>
+
+  <!-- 八个 joint 都是 ros2_control 的直接子元素，名称与模型和 YAML 一致。 -->
+  <ros2_control name="TrainingRobotSystem" type="system">
+    <hardware>
+      <!-- 这个插件把 Gazebo 关节的读写操作提供给 ros2_control。 -->
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <joint name="front_left_wheel_joint">
+      <!-- 写命令：控制器给出轮子目标角速度（rad/s）。±18 是声明的关节范围。 -->
+      <command_interface name="velocity">
+        <param name="min">-18.0</param>
+        <param name="max">18.0</param>
+      </command_interface>
+      <!-- 读反馈：position 是累计转角（rad），velocity 是实际角速度（rad/s）。
+           差速控制器用转角变化估计里程，广播器把两项都发到 /joint_states。 -->
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <!-- 另外三个轮子的接口相同。左右分组由 YAML 中的名字决定，与排列顺序无关。 -->
+    <joint name="rear_left_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-18.0</param>
+        <param name="max">18.0</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="front_right_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-18.0</param>
+        <param name="max">18.0</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="rear_right_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-18.0</param>
+        <param name="max">18.0</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <!-- 四个臂关节和四个轮关节同级。控制器写目标角度，读取实际角度和角速度。 -->
+    <joint name="arm_1_joint">
+      <command_interface name="position">
+        <param name="min">-3.14</param>
+        <param name="max">3.14</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="arm_2_joint">
+      <command_interface name="position">
+        <param name="min">-1.50</param>
+        <param name="max">1.50</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="arm_3_joint">
+      <command_interface name="position">
+        <param name="min">-1.50</param>
+        <param name="max">1.40</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="arm_4_joint">
+      <command_interface name="position">
+        <param name="min">-1.70</param>
+        <param name="max">1.97</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <!--
+    Gazebo 生成机器人时加载下面的系统插件，由它创建 /controller_manager 并读取 YAML。
+    这就是 control.launch.py 只需启动 spawner 就能请求加载控制器的原因。
+  -->
+  <gazebo>
+    <plugin
+      filename="gz_ros2_control-system"
+      name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find training_control)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>
+
+<!-- 模块作用总结
+  1. 复用 training_description 的机器人外形、惯性、机械臂和吸盘模型。
+  2. 给四个轮关节添加 velocity 命令接口，以及 position/velocity 状态接口。
+  3. 指定 gz_ros2_control 的 Gazebo 硬件插件，使 Gazebo 关节接入 ros2_control。
+  4. 把 controllers.yaml 交给 Gazebo 插件，从而创建 controller_manager。
+  5. 四个机械臂关节使用 position 命令接口，角度及限位的单位为弧度。
+-->

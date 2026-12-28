@@ -1,0 +1,48 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /Map1
+      Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Global Options:
+    # map_server 发布的 OccupancyGrid 使用 map 坐标系。
+    Fixed Frame: map
+    Background Color: 35; 35; 35
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Enabled: true
+      Topic:
+        Value: /map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Depth: 1
+      Color Scheme: map
+      Alpha: 0.95
+      Draw Behind: false
+  Enabled: true
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Target Frame: <Fixed Frame>
+      Scale: 92
+      X: 2.6
+      Y: -0.0
+Window Geometry:
+  Width: 1100
+  Height: 760
+
+# 模块作用总结
+# 1. 以 map 为固定坐标系显示 map_server 发布的 /map。
+# 2. 这是地图检查视图，不负责定位，也不显示机器人模型。
+# 3. AMCL 建立 map → odom 后，使用 localization.rviz 查看地图、机器人和雷达。

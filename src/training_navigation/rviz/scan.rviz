@@ -1,0 +1,77 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /TF1
+        - /TF1/Tree1
+      Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Global Options:
+    # 目前还没有 map 到 odom 的变换，先把所有数据画在里程计坐标系里。
+    Fixed Frame: odom
+    Background Color: 22; 32; 46
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (0.5 m)
+      Enabled: true
+      Cell Size: 0.5
+      Plane Cell Count: 30
+      Color: 116; 151; 178
+      Alpha: 0.42
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        # RViz 晚于仿真启动时，也能收到之前发布的机器人模型。
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      # 只显示这条链上的坐标轴，避免机械臂、轮子等坐标轴遮挡视线。
+      Filter (whitelist): '^(odom|base_footprint|base_link|lidar_link)$'
+      Marker Scale: 1.2
+      Show Axes: true
+      Show Arrows: false
+      Show Names: false
+    - Class: rviz_default_plugins/LaserScan
+      Name: LaserScan
+      Enabled: true
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        Depth: 5
+      # 只画当前一帧的有效回波，不累积历史轨迹。
+      Decay Time: 0
+      Color Transformer: FlatColor
+      Color: 255; 193; 69
+      Style: Points
+      Size (Pixels): 5
+  Enabled: true
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Target Frame: <Fixed Frame>
+      Distance: 6
+      Focal Point: {X: 1.4, Y: 0, Z: 0.2}
+      Pitch: 1.13
+      Yaw: 4.71
+Window Geometry:
+  Width: 1180
+  Height: 760
+
+# 模块作用总结
+# 1. 用 odom 作为统一参考，网格每格 0.5 米。
+# 2. 根据 /robot_description 和 TF 摆放机器人模型与坐标轴。
+# 3. 在同一视图里用黄色点显示 /scan。此视图不发布 TF，也不控制底盘。

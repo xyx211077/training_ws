@@ -1,0 +1,65 @@
+# /*/* 匹配两段名字，例如 /global_costmap/global_costmap 和 /local_costmap/local_costmap。
+# 这样共用参数不会传给只有一段名字的 /planner_server。
+/*/*:
+  ros__parameters:
+    use_sim_time: true
+    robot_base_frame: base_footprint
+    resolution: 0.02
+    always_send_full_costmap: true
+    # 默认空载姿态。车身向后 0.275 m，轮子外缘距中心 0.17 m，
+    # 前端吸盘约在 x=0.495 m。四个顶点按顺序围出外轮廓，再留 1 cm 余量。
+    footprint: "[[0.50, 0.17], [-0.275, 0.17], [-0.275, -0.17], [0.50, -0.17]]"
+    footprint_padding: 0.01
+
+    # 按列表顺序叠加，最后统一给墙、挡杆和观测到的物体加上代价。
+    plugins: [static_layer, obstacle_layer, inflation_layer]
+    static_layer:
+      plugin: "nav2_costmap_2d::StaticLayer"
+      map_topic: /planning_map
+      map_subscribe_transient_local: true
+
+    obstacle_layer:
+      plugin: "nav2_costmap_2d::ObstacleLayer"
+      observation_sources: lidar
+      # 高度在 map 或 odom 下判断。地面回波可用于清除旧标记，低于 5 cm 不标障碍。
+      min_obstacle_height: 0.05
+      max_obstacle_height: 0.65
+      lidar:
+        topic: /training/lidar/points
+        data_type: PointCloud2
+        marking: true
+        clearing: true
+        min_obstacle_height: -0.05
+        max_obstacle_height: 0.65
+        obstacle_max_range: 4.5
+        raytrace_max_range: 5.0
+
+    inflation_layer:
+      plugin: "nav2_costmap_2d::InflationLayer"
+      # 距离障碍越近代价越高。以下是调试初值，膨胀区并非全部禁止通行。
+      inflation_radius: 0.40
+      cost_scaling_factor: 8.0
+
+# 第一层是命名空间，第二层是节点名。全局图尺寸和原点由静态地图决定。
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      global_frame: map
+      rolling_window: false
+      update_frequency: 3.0
+      publish_frequency: 2.0
+
+# 局部图以里程计为参考，4 m × 4 m 的窗口跟着底盘移动。
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      global_frame: odom
+      rolling_window: true
+      width: 4
+      height: 4
+      update_frequency: 8.0
+      publish_frequency: 4.0
+
+# 模块作用总结
+# 两张图都保留固定挡杆，并把雷达看到的物资块投影到栅格中。
+# 当前轮廓只适用于初始空载姿态，机械臂伸展或携带物资时需要重新评估。

@@ -1,0 +1,7 @@
+Training mobile manipulator simulation
+
+The four-wheel topology and inertial-modeling approach draw on Linorobot2
+(https://github.com/linorobot/linorobot2, Apache-2.0).
+The four-axis arm joint layout and dimensions reference the ROBOTIS
+OpenMANIPULATOR-X mechanical specifications
+(https://emanual.robotis.com/docs/en/platform/openmanipulator_x/overview/).

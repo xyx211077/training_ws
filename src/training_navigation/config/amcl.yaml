@@ -1,0 +1,35 @@
+amcl:
+  ros__parameters:
+    use_sim_time: true
+
+    # 1. 地图由 map_server 发布，二维扫描来自 scan.launch.py 中的转换节点。
+    map_topic: /map
+    scan_topic: /scan
+
+    # 2. AMCL 从 TF 读取 odom → base_footprint，计算并发布 map → odom。
+    global_frame_id: map
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    tf_broadcast: true
+    robot_model_type: "nav2_amcl::DifferentialMotionModel"
+
+    # 3. sim.launch.py 从 training_sim/config/field.yaml 的 start_center 出发。
+    # 只在启动时给出入口初值，车头朝地图 +X。换出生点时要同步修改。
+    set_initial_pose: true
+    initial_pose:
+      x: -0.4
+      y: 0.0
+      z: 0.0
+      yaw: 0.0
+
+    # 4. 取 /scan 消息中的量程。用回波终点与地图障碍物的距离给候选位姿打分。
+    laser_min_range: -1.0
+    laser_max_range: -1.0
+    laser_model_type: likelihood_field
+    # 小场地先用 5 厘米、约 3 度作为更新阈值，后续可根据实测调整。
+    update_min_d: 0.05
+    update_min_a: 0.05
+
+# 模块作用总结
+# 以已知入口为起点，结合里程计 TF、二维扫描和定位地图估计底盘位姿。
+# 输出 /amcl_pose 和 map → odom，静止时 /amcl_pose 不一定持续更新。

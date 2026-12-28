@@ -1,0 +1,111 @@
+# /**/ 可匹配不同命名空间。第一段给管理器，下面第二段给差速控制器实例。
+/**/controller_manager:
+  ros__parameters:
+    # 每个仿真秒计划更新 100 次（每次 10 ms），时钟来自 /clock。
+    update_rate: 100
+    use_sim_time: true
+
+    # 实例名对应 spawner 的参数，type 是管理器查找 C++ 插件时用的名称。
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+/**/diff_drive_controller:
+  ros__parameters:
+    use_sim_time: true
+
+    # 同侧前后轮接收相同的目标角速度。名字要和控制模型的 joint name 一致。
+    left_wheel_names:
+      - front_left_wheel_joint
+      - rear_left_wheel_joint
+    right_wheel_names:
+      - front_right_wheel_joint
+      - rear_right_wheel_joint
+
+    # platform.xacro 中左右轮中心在 y = ±0.15 m，轮距为 0.30 m。
+    # 直行时两侧角速度都等于车速 / 半径，0.40 / 0.07 ≈ 5.71 rad/s。
+    wheel_separation: 0.30
+    wheel_radius: 0.07
+
+    # 校正系数为 1.0 时直接使用上面的几何尺寸。
+    wheel_separation_multiplier: 1.0
+    left_wheel_radius_multiplier: 1.0
+    right_wheel_radius_multiplier: 1.0
+
+    # open_loop 为 false 时读取关节反馈。这里直接读 position 状态接口，
+    # 用两次转角之差乘半径得到轮子行程，不需要订阅 /joint_states。
+    position_feedback: true
+    open_loop: false
+
+    # 发布 odom → base_footprint 的 TF，表示底盘相对里程计起点的位姿。
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    enable_odom_tf: true
+    tf_frame_prefix_enable: false
+
+    # 里程计及对应 TF 目标发布频率为 50 Hz，速度估计取最近 10 个样本的均值。
+    # cmd_vel_out 显示限速后的指令，实际轮速要看 /joint_states。
+    publish_rate: 50.0
+    publish_limited_velocity: true
+    velocity_rolling_window_size: 10
+
+    # 速度指令超过 0.5 个仿真秒未更新就开始制动，减速到零还需要时间。
+    cmd_vel_timeout: 0.5
+
+
+    # linear.x 控制前后运动，速度单位 m/s，加速度单位 m/s²。
+    # jerk 是加速度的变化率，这里的 .NAN 表示不为该项指定数值限制。
+    linear.x.max_velocity: 0.40
+    linear.x.min_velocity: -0.40
+    linear.x.max_acceleration: 1.0
+    linear.x.max_jerk: .NAN
+    linear.x.min_jerk: .NAN
+
+    # angular.z 为车身绕竖直轴的角速度（rad/s），正值左转，负值右转。
+    angular.z.max_velocity: 1.20
+    angular.z.min_velocity: -1.20
+    angular.z.max_acceleration: 2.0
+    angular.z.min_acceleration: -2.0
+    angular.z.max_jerk: .NAN
+    angular.z.min_jerk: .NAN
+
+    # 里程计消息中的位姿和速度方差，依次对应 x、y、z、绕 x、绕 y、绕 z。
+    pose_covariance_diagonal: [0.001, 0.001, 0.0, 0.0, 0.0, 0.01]
+    twist_covariance_diagonal: [0.001, 0.0, 0.0, 0.0, 0.0, 0.01]
+
+# 机械臂轨迹控制器配置
+/**/arm_controller:
+  ros__parameters:
+
+    # 使用 Gazebo 仿真时间
+    use_sim_time: true
+
+    # 需要控制的四个机械臂关节
+    joints:
+      - arm_1_joint
+      - arm_2_joint
+      - arm_3_joint
+      - arm_4_joint
+
+    # 写入关节目标角度
+    command_interfaces:
+      - position
+
+    # 读取关节实际角度和角速度
+    state_interfaces:
+      - position
+      - velocity
+
+# 模块作用总结
+# 1. 为 controller_manager 声明关节广播器、底盘和机械臂三个插件的类型。
+# 2. 配置 joint_state_broadcaster 发布全部关节的状态反馈。
+# 3. 配置 diff_drive_controller 的左右轮名称、轮半径和轮距。
+# 4. 让差速控制器接收 TwistStamped 速度指令，计算四个轮子的目标角速度。
+# 5. 使用轮子 position 反馈计算 odom，并发布 odom -> base_footprint 的 TF。
+# 6. 设置速度限制、加速度限制和 cmd_vel 超时停车保护。
+# 7. arm_controller 按四个关节的位置目标执行轨迹，并读取位置和速度反馈。

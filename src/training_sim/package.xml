@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>training_sim</name>
+  <version>0.1.0</version>
+  <description>室内练习场地和吸盘仿真</description>
+  <maintainer email="training@example.org">Training maintainers</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <depend>gz_plugin_vendor</depend>
+  <depend>gz_sim_vendor</depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
+
+<!-- 模块作用总结
+       声明 Gazebo、rclcpp、标准消息、服务和 Python YAML 依赖，
+       让 rosdep 和 colcon 知道如何构建场地生成代码与吸盘插件。 -->

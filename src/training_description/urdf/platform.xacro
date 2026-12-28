@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="sensors.xacro"/>
+
+  <xacro:property name="wheel_radius" value="0.07"/>
+  <xacro:property name="wheel_width" value="0.04"/>
+  <xacro:property name="wheel_x" value="0.185"/>
+  <xacro:property name="wheel_y" value="0.15"/>
+  <xacro:macro name="box_inertia" params="mass x y z xyz:='0 0 0'">
+    <inertial>
+      <origin xyz="${xyz}"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass*(y*y+z*z)/12}" ixy="0" ixz="0"
+               iyy="${mass*(x*x+z*z)/12}" iyz="0" izz="${mass*(x*x+y*y)/12}"/>
+    </inertial>
+  </xacro:macro>
+  <xacro:macro name="fixed" params="name parent child xyz rpy:='0 0 0'">
+    <joint name="${name}" type="fixed"><parent link="${parent}"/><child link="${child}"/><origin xyz="${xyz}" rpy="${rpy}"/></joint>
+  </xacro:macro>
+  <xacro:macro name="box" params="size xyz color">
+    <visual><origin xyz="${xyz}"/><geometry><box size="${size}"/></geometry><material name="paint"><color rgba="${color}"/></material></visual>
+    <collision><origin xyz="${xyz}"/><geometry><box size="${size}"/></geometry></collision>
+  </xacro:macro>
+  <xacro:macro name="training_platform" params="with_sensors:=false">
+    <link name="base_footprint"/>
+    <link name="base_link">
+      <xacro:box size="0.55 0.24 0.18" xyz="0 0 0" color="0.15 0.34 0.36 1"/>
+      <xacro:box_inertia mass="10" x="0.55" y="0.24" z="0.18"/>
+    </link>
+    <xacro:fixed name="body_joint" parent="base_footprint" child="base_link" xyz="0 0 0.17"/>
+
+    <xacro:macro name="wheel" params="side x y">
+      <link name="${side}_wheel_link">
+        <visual>
+          <origin rpy="${pi/2} 0 0"/>
+          <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+          <material name="rubber"><color rgba="0.08 0.08 0.09 1"/></material>
+        </visual>
+        <collision><origin rpy="${pi/2} 0 0"/><geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry></collision>
+        <xacro:box_inertia mass="0.34" x="0.14" y="0.04" z="0.14"/>
+      </link>
+      <joint name="${side}_wheel_joint" type="continuous">
+        <parent link="base_link"/><child link="${side}_wheel_link"/>
+        <origin xyz="${x} ${y} -0.10"/><axis xyz="0 1 0"/>
+        <limit effort="15" velocity="18"/><dynamics damping="0.04"/>
+      </joint>
+      <gazebo reference="${side}_wheel_link"><mu1>0.35</mu1><mu2>0.9</mu2><fdir1>0 0 1</fdir1></gazebo>
+    </xacro:macro>
+    <xacro:wheel side="front_left" x="${wheel_x}" y="${wheel_y}"/>
+    <xacro:wheel side="front_right" x="${wheel_x}" y="${-wheel_y}"/>
+    <xacro:wheel side="rear_left" x="${-wheel_x}" y="${wheel_y}"/>
+    <xacro:wheel side="rear_right" x="${-wheel_x}" y="${-wheel_y}"/>
+
+    <link name="arm_mount">
+      <xacro:box size="0.058 0.060 0.022" xyz="0 0 0.011" color="0.57 0.59 0.59 1"/>
+      <xacro:box_inertia mass="0.10" x="0.058" y="0.060" z="0.022" xyz="0 0 0.011"/>
+    </link>
+    <xacro:fixed name="arm_mount_joint" parent="base_link" child="arm_mount" xyz="0.215 0 0.09"/>
+    <xacro:macro name="arm_joint" params="number parent child xyz axis lower upper">
+      <joint name="arm_${number}_joint" type="revolute">
+        <parent link="${parent}"/><child link="${child}"/><origin xyz="${xyz}"/>
+        <axis xyz="${axis}"/><limit lower="${lower}" upper="${upper}" velocity="2.0" effort="12"/>
+        <dynamics damping="0.09" friction="0.005"/>
+      </joint>
+    </xacro:macro>
+    <link name="shoulder">
+      <xacro:box size="0.043 0.049 0.067" xyz="0 0 0.032" color="0.18 0.18 0.19 1"/>
+      <xacro:box_inertia mass="0.12" x="0.043" y="0.049" z="0.067" xyz="0 0 0.032"/>
+    </link>
+    <link name="upper_arm">
+      <xacro:box size="0.040 0.032 0.123" xyz="0.012 0 0.065" color="0.70 0.72 0.73 1"/>
+      <xacro:box_inertia mass="0.17" x="0.040" y="0.032" z="0.123" xyz="0.012 0 0.065"/>
+    </link>
+    <link name="forearm">
+      <xacro:box size="0.121 0.033 0.033" xyz="0.060 0 0" color="0.66 0.68 0.69 1"/>
+      <xacro:box_inertia mass="0.14" x="0.121" y="0.033" z="0.033" xyz="0.060 0 0"/>
+    </link>
+    <link name="wrist">
+      <xacro:box size="0.093 0.034 0.034" xyz="0.047 0 0" color="0.19 0.19 0.20 1"/>
+      <xacro:box_inertia mass="0.11" x="0.093" y="0.034" z="0.034" xyz="0.047 0 0"/>
+    </link>
+    <xacro:arm_joint number="1" parent="arm_mount" child="shoulder" xyz="0.012 0 0" axis="0 0 1" lower="-3.14" upper="3.14"/>
+    <xacro:arm_joint number="2" parent="shoulder" child="upper_arm" xyz="0 0 0.0595" axis="0 1 0" lower="-1.5" upper="1.5"/>
+    <xacro:arm_joint number="3" parent="upper_arm" child="forearm" xyz="0.024 0 0.128" axis="0 1 0" lower="-1.5" upper="1.4"/>
+    <xacro:arm_joint number="4" parent="forearm" child="wrist" xyz="0.124 0 0" axis="0 1 0" lower="-1.7" upper="1.97"/>
+    <link name="suction_tip">
+      <visual><origin xyz="-0.014 0 0" rpy="0 ${pi/2} 0"/><geometry><cylinder radius="0.031" length="0.027"/></geometry><material name="cup"><color rgba="0.17 0.26 0.28 1"/></material></visual>
+      <collision><origin xyz="-0.014 0 0" rpy="0 ${pi/2} 0"/><geometry><cylinder radius="0.029" length="0.024"/></geometry></collision>
+      <xacro:box_inertia mass="0.045" x="0.027" y="0.062" z="0.062" xyz="-0.014 0 0"/>
+    </link>
+    <xacro:fixed name="suction_tip_joint" parent="wrist" child="suction_tip" xyz="0.12 0 0"/>
+    <gazebo reference="suction_tip_joint"><preserveFixedJoint>true</preserveFixedJoint></gazebo>
+
+    <xacro:if value="${with_sensors}">
+      <xacro:training_sensors/>
+    </xacro:if>
+    <gazebo>
+      <plugin filename="training_suction_system" name="training_sim::SuctionSystem"/>
+    </gazebo>
+  </xacro:macro>
+</robot>
+
+<!-- 模块作用总结
+  1. 定义底盘、四个车轮、机械臂四个关节和 suction_tip 的几何与物理属性。
+  2. 通过 xacro 宏复用轮子、固定关节和长方体惯性计算。
+  3. 生成轮关节名称 front/rear_left/right_wheel_joint，供控制接口和 YAML 引用。
+  4. 根据 with_sensors 参数选择是否加入 RGB-D 相机和三维雷达。
+  5. 加载 training_suction_system 插件，让仿真吸盘提供 /suction/set 和 /suction/sealed。
+  6. 本文件只描述机器人本体，不负责启动 Gazebo 或加载 ros2_control 控制器。
+-->

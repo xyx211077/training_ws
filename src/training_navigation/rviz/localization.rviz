@@ -1,0 +1,72 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /Map1
+        - /LaserScan1
+      Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Global Options:
+    # 使用地图视角，机器人随 TF 移动。
+    Fixed Frame: map
+    Background Color: 30; 44; 60
+    Frame Rate: 25
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Enabled: true
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Draw Behind: true
+      Alpha: 0.9
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/LaserScan
+      Name: LaserScan
+      Enabled: true
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        Depth: 5
+      Color Transformer: FlatColor
+      Color: 255; 72; 23
+      Style: Points
+      Size (Pixels): 5
+      Decay Time: 0
+  Enabled: true
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+      Covariance x: 0.01
+      Covariance y: 0.01
+      Covariance yaw: 0.01
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Target Frame: <Fixed Frame>
+      Scale: 100
+      X: 2.6
+      Y: 0
+Window Geometry:
+  Width: 1200
+  Height: 750
+
+# 模块作用总结
+# 俯视定位地图，对照机器人位置和橙红色雷达回波。
+# 默认由 amcl.yaml 初始化，必要时可用 2D Pose Estimate 重新指定估计位姿。

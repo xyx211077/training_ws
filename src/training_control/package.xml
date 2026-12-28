@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>training_control</name>
+  <version>0.1.0</version>
+  <description>ros2_control configuration and launch entry for the training robot.</description>
+
+  <maintainer email="training@example.org">Training maintainers</maintainer>
+  <license>Apache-2.0</license>
+
+  <!-- colcon 构建这个包时使用的工具。 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- arm_control 的 C++ 节点、Action 通信和轨迹消息依赖。 -->
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>control_msgs</depend>
+  <depend>trajectory_msgs</depend>
+  <!-- 吸盘开关服务和密封反馈话题使用的接口。 -->
+  <depend>std_srvs</depend>
+  <depend>std_msgs</depend>
+
+  <!-- 运行时依赖供 rosdep 等工具读取。实际启动哪些程序由 launch 文件决定。 -->
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>diff_drive_controller</exec_depend>
+  <exec_depend>gz_ros2_control</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>joint_trajectory_controller</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <!-- 答辩脚本 demo status 与 demo watch 使用的命令和消息。 -->
+  <exec_depend>ros2controlcli</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>teleop_twist_keyboard</exec_depend>
+  <exec_depend>training_bringup</exec_depend>
+  <exec_depend>training_description</exec_depend>
+  <exec_depend>xacro</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
+
+<!-- 模块作用总结
+       本文件声明 training_control 的包信息、构建工具、C++ 编译和运行时依赖。
+       controller_manager、diff_drive_controller 和 gz_ros2_control 提供底盘控制能力。
+       launch、xacro、training_bringup 和 training_description 支持启动文件及机器人模型。 -->

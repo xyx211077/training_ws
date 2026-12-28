@@ -1,0 +1,89 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+      Splitter Ratio: 0.55
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: map
+    Background Color: 27; 39; 55
+    Frame Rate: 25
+  Displays:
+    # 先看底图，再切换全局、局部或单独的点云障碍层。每次只勾选一种彩色图更清楚。
+    - Class: rviz_default_plugins/Map
+      Name: Planning Map
+      Enabled: true
+      Topic:
+        Value: /planning_map
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Draw Behind: true
+      Alpha: 0.85
+    - Class: rviz_default_plugins/Map
+      Name: Global Costmap
+      Enabled: true
+      Color Scheme: costmap
+      Topic:
+        Value: /global_costmap/costmap
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Alpha: 0.80
+    - Class: rviz_default_plugins/Map
+      Name: Local Costmap
+      Enabled: false
+      Color Scheme: costmap
+      Topic:
+        Value: /local_costmap/costmap
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Alpha: 0.80
+    - Class: rviz_default_plugins/Map
+      Name: Lidar Obstacles
+      Enabled: false
+      Color Scheme: costmap
+      Topic:
+        Value: /global_costmap/obstacle_layer
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Alpha: 1
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Polygon
+      Name: Footprint
+      Enabled: true
+      Color: 0; 235; 132
+      Topic:
+        Value: /global_costmap/published_footprint
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+  Enabled: true
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Target Frame: <Fixed Frame>
+      Scale: 110
+      X: 2.6
+      Y: 0
+Window Geometry:
+  Width: 1280
+  Height: 750
+
+# 模块作用总结
+# 在含挡杆的底图上对比全局、局部代价和雷达单独标记的障碍。
+# 绿色多边形是传给 Nav2 的空载轮廓。勾选显示项只影响当前窗口。
